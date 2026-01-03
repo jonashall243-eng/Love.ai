@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Companion</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #0f0f0f;
+      color: white;
+    }
+    #chat {
+      padding: 10px;
+      height: 80vh;
+      overflow-y: auto;
+    }
+    .msg {
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 10px;
+      max-width: 80%;
+    }
+    .user {
+      background: #2563eb;
+      margin-left: auto;
+    }
+    .ai {
+      background: #1f2937;
+    }
+    #input {
+      display: flex;
+      padding: 10px;
+    }
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+    }
+    button {
+      margin-left: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #22c55e;
+      border: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="chat"></div>
+
+  <div id="input">
+    <input id="text" placeholder="Say something..." />
+    <button onclick="send()">Send</button>
+  </div>
+
+<script>
+async function send() {
+  const input = document.getElementById("text");
+  const chat = document.getElementById("chat");
+
+  const userMsg = document.createElement("div");
+  userMsg.className = "msg user";
+  userMsg.textContent = input.value;
+  chat.appendChild(userMsg);
+
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ message: input.value })
+  });
+
+  const data = await res.json();
+
+  const aiMsg = document.createElement("div");
+  aiMsg.className = "msg ai";
+  aiMsg.textContent = data.reply;
+  chat.appendChild(aiMsg);
+
+  input.value = "";
+  chat.scrollTop = chat.scrollHeight;
+}
+</script>
+</body>
+</html>
